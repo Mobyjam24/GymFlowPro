@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Nueva membresía - GymFlow Pro{% endblock %}
+{% block page_title %}Membresía{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mef-layout { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+  .mef-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  .mef-grid--full { grid-column:1 / -1; }
+  .mef-card-title { font-family:var(--font-d); font-size:1.2rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+  .mef-card-sub { color:var(--text-3); font-size:.82rem; margin-bottom:16px; }
+  .mef-alert { margin-bottom:16px; padding:12px 14px; border-radius:var(--radius-m); background:rgba(124,58,237,.08); border:1px solid rgba(124,58,237,.16); color:var(--text-2); font-size:.84rem; }
+  .mef-alert strong { color:var(--purple); }
+  .mef-note { display:grid; gap:12px; }
+  .mef-note__item { padding:12px 14px; border-radius:var(--radius-m); background:var(--bg-card); border:1px solid var(--border); }
+  .mef-note__item strong { display:block; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--purple); margin-bottom:4px; }
+  .mef-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  @media (max-width:960px){ .mef-layout { grid-template-columns:1fr; } }
+  @media (max-width:640px){ .mef-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Nueva <span>Membresía</span></h1>
+      <p class="gf-page-header__sub">Registra la suscripción y genera el pago inicial del miembro.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('membresias') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+    </div>
+  </div>
+
+  <div class="mef-layout">
+    <div class="gf-card">
+      <div class="mef-card-title">Datos de la membresía</div>
+      <div class="mef-card-sub">El precio se calcula automáticamente según el tipo seleccionado en backend.</div>
+      {% if miembro_preseleccionado %}
+        <div class="mef-alert"><strong>Siguiente paso:</strong> este formulario llegó desde una aprobación. Solo confirma la membresía y registra el pago inicial.</div>
+      {% endif %}
+      <form method="POST" action="{{ url_for('membresia_nueva') }}">
+        <div class="mef-grid">
+          <div class="mef-grid--full">
+            <label class="gf-label" for="miembro_id">Miembro</label>
+            <select id="miembro_id" name="miembro_id" class="gf-input" required>
+              <option value="">Selecciona un miembro</option>
+              {% for miembro in miembros %}
+                <option value="{{ miembro.id }}" {% if miembro_preseleccionado == miembro.id %}selected{% endif %}>{{ miembro.nombre_completo }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label class="gf-label" for="tipo">Tipo</label>
+            <select id="tipo" name="tipo" class="gf-input" required>
+              <option value="mensual">Mensual - ${{ '%.2f'|format(precios['mensual']) }}</option>
+              <option value="trimestral">Trimestral - ${{ '%.2f'|format(precios['trimestral']) }}</option>
+              <option value="anual">Anual - ${{ '%.2f'|format(precios['anual']) }}</option>
+            </select>
+          </div>
+          <div>
+            <label class="gf-label" for="fecha_inicio">Fecha de inicio</label>
+            <input id="fecha_inicio" name="fecha_inicio" type="date" class="gf-input" value="{{ fecha_inicio_default }}" required>
+          </div>
+          <div>
+            <label class="gf-label" for="metodo">Método de pago</label>
+            <select id="metodo" name="metodo" class="gf-input" required>
+              <option value="efectivo">Efectivo</option>
+              <option value="tarjeta">Tarjeta</option>
+              <option value="transferencia">Transferencia</option>
+            </select>
+          </div>
+        </div>
+        <div class="mef-actions">
+          <button type="submit" class="gf-btn gf-btn--primary"><i class="fa-solid fa-floppy-disk"></i> Registrar membresía</button>
+          <a href="{{ url_for('membresias') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-xmark"></i> Cancelar</a>
+        </div>
+      </form>
+    </div>
+    <div class="gf-card">
+      <div class="mef-card-title">Guía rápida</div>
+      <div class="mef-card-sub">El backend impide crear una nueva membresía si ya existe una vigente para el mismo miembro.</div>
+      <div class="mef-note">
+        <div class="mef-note__item"><strong>Periodo</strong> La fecha final se calcula automáticamente según el tipo seleccionado.</div>
+        <div class="mef-note__item"><strong>Pago inicial</strong> Al registrar la membresía también se crea el pago asociado.</div>
+        <div class="mef-note__item"><strong>Estado</strong> Las membresías activas vencidas se actualizan automáticamente al entrar al sistema.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

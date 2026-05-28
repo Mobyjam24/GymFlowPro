@@ -1,0 +1,213 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar actividad' if accion == 'editar' else 'Nueva actividad' }} - GymFlow Pro{% endblock %}
+{% block page_title %}Actividad{% endblock %}
+
+{% block extra_css %}
+<style>
+  .af-layout {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 16px;
+  }
+
+  .af-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .af-grid--full {
+    grid-column: 1 / -1;
+  }
+
+  .af-card-title {
+    font-family: var(--font-d);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .af-card-sub {
+    color: var(--text-3);
+    font-size: .82rem;
+    margin-bottom: 16px;
+  }
+
+  .af-note {
+    display: grid;
+    gap: 12px;
+  }
+
+  .af-note__item {
+    padding: 12px 14px;
+    border-radius: var(--radius-m);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+
+  .af-note__item strong {
+    display: block;
+    font-size: .76rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 4px;
+  }
+
+  .af-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .af-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .af-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set editando = accion == 'editar' %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">{{ 'Editar' if editando else 'Nueva' }} <span>Actividad</span></h1>
+      <p class="gf-page-header__sub">Configura instructor, horario, sala y control de cupo para cada clase.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('actividades') }}" class="gf-btn gf-btn--ghost">
+        <i class="fa-solid fa-arrow-left"></i> Volver
+      </a>
+    </div>
+  </div>
+
+  <div class="af-layout">
+    <div class="gf-card">
+      <div class="af-card-title">{{ 'Detalle de la actividad' if editando else 'Registro de actividad' }}</div>
+      <div class="af-card-sub">Captura la información esencial para programar la clase en el sistema.</div>
+
+      <form method="POST" action="{{ url_for('actividad_editar', aid=actividad.id) if editando else url_for('actividad_nueva') }}">
+        <div class="af-grid">
+          <div class="af-grid--full">
+            <label class="gf-label" for="nombre">Nombre de la actividad</label>
+            <div class="gf-input-wrap">
+              <i class="fa-solid fa-dumbbell gf-input-wrap__icon"></i>
+              <input
+                id="nombre"
+                name="nombre"
+                type="text"
+                class="gf-input"
+                value="{{ actividad.nombre if editando else '' }}"
+                placeholder="Ej. Spinning, Yoga, Crossfit"
+                required
+              >
+            </div>
+          </div>
+
+          <div>
+            <label class="gf-label" for="instructor_id">Instructor</label>
+            <select id="instructor_id" name="instructor_id" class="gf-input" required>
+              <option value="">Selecciona un instructor</option>
+              {% for instructor in instructores %}
+                <option value="{{ instructor.id }}" {% if editando and actividad.instructor_id == instructor.id %}selected{% endif %}>
+                  {{ instructor.nombre }}
+                </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="gf-label" for="dia_semana">Día</label>
+            <select id="dia_semana" name="dia_semana" class="gf-input" required>
+              {% set dias = ['lunes','martes','miercoles','jueves','viernes','sabado','domingo'] %}
+              <option value="">Selecciona un día</option>
+              {% for dia in dias %}
+                <option value="{{ dia }}" {% if editando and actividad.dia_semana == dia %}selected{% endif %}>{{ dia|title }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div>
+            <label class="gf-label" for="hora_inicio">Hora de inicio</label>
+            <input id="hora_inicio" name="hora_inicio" type="time" class="gf-input" value="{{ actividad.hora_inicio if editando else '' }}" required>
+          </div>
+
+          <div>
+            <label class="gf-label" for="hora_fin">Hora de fin</label>
+            <input id="hora_fin" name="hora_fin" type="time" class="gf-input" value="{{ actividad.hora_fin if editando else '' }}" required>
+          </div>
+
+          <div>
+            <label class="gf-label" for="cupo_maximo">Cupo máximo</label>
+            <input id="cupo_maximo" name="cupo_maximo" type="number" min="1" class="gf-input" value="{{ actividad.cupo_maximo if editando else 20 }}" required>
+          </div>
+
+          <div>
+            <label class="gf-label" for="sala">Sala</label>
+            <input id="sala" name="sala" type="text" class="gf-input" value="{{ actividad.sala if editando else 'Sala principal' }}" required>
+          </div>
+
+          {% if editando %}
+            <div>
+              <label class="gf-label" for="estado">Estado</label>
+              <select id="estado" name="estado" class="gf-input" required>
+                <option value="activa" {% if actividad.estado == 'activa' %}selected{% endif %}>Activa</option>
+                <option value="cancelada" {% if actividad.estado == 'cancelada' %}selected{% endif %}>Cancelada</option>
+                <option value="suspendida" {% if actividad.estado == 'suspendida' %}selected{% endif %}>Suspendida</option>
+              </select>
+            </div>
+          {% endif %}
+
+          <div class="af-grid--full">
+            <label class="gf-label" for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" class="gf-input" rows="4" placeholder="Describe el tipo de entrenamiento, nivel o enfoque de la clase.">{{ actividad.descripcion if editando else '' }}</textarea>
+          </div>
+        </div>
+
+        <div class="af-actions">
+          <button type="submit" class="gf-btn gf-btn--primary">
+            <i class="fa-solid fa-floppy-disk"></i>
+            {{ 'Guardar cambios' if editando else 'Crear actividad' }}
+          </button>
+          <a href="{{ url_for('actividades') }}" class="gf-btn gf-btn--ghost">
+            <i class="fa-solid fa-xmark"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="gf-card">
+      <div class="af-card-title">Guía rápida</div>
+      <div class="af-card-sub">Esta vista alimenta cupos, alertas y paneles de usuario.</div>
+
+      <div class="af-note">
+        <div class="af-note__item">
+          <strong>Horario válido</strong>
+          La hora final debe ser posterior a la inicial para que el backend acepte la clase.
+        </div>
+        <div class="af-note__item">
+          <strong>Control de cupo</strong>
+          El sistema usa `cupo_actual` y `cupo_maximo` para permitir o bloquear inscripciones.
+        </div>
+        <div class="af-note__item">
+          <strong>Instructor activo</strong>
+          Solo se muestran instructores activos para mantener la programación consistente.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

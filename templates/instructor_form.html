@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar instructor' if accion == 'editar' else 'Nuevo instructor' }} - GymFlow Pro{% endblock %}
+{% block page_title %}Instructor{% endblock %}
+
+{% block extra_css %}
+<style>
+  .if-layout { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+  .if-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  .if-grid--full { grid-column:1 / -1; }
+  .if-card-title { font-family:var(--font-d); font-size:1.2rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+  .if-card-sub { color:var(--text-3); font-size:.82rem; margin-bottom:16px; }
+  .if-note { display:grid; gap:12px; }
+  .if-note__item { padding:12px 14px; border-radius:var(--radius-m); background:var(--bg-card); border:1px solid var(--border); }
+  .if-note__item strong { display:block; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--purple); margin-bottom:4px; }
+  .if-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  @media (max-width:960px){ .if-layout { grid-template-columns:1fr; } }
+  @media (max-width:640px){ .if-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set editando = accion == 'editar' %}
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">{{ 'Editar' if editando else 'Nuevo' }} <span>Instructor</span></h1>
+      <p class="gf-page-header__sub">Define especialidad, experiencia y estado operativo del instructor.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('instructores') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+    </div>
+  </div>
+
+  <div class="if-layout">
+    <div class="gf-card">
+      <div class="if-card-title">Perfil del instructor</div>
+      <div class="if-card-sub">Estos datos se usan al programar actividades y mostrar información en el panel.</div>
+      <form method="POST" action="{{ url_for('instructor_editar', iid=instructor.id) if editando else url_for('instructor_nuevo') }}">
+        <div class="if-grid">
+          <div class="if-grid--full">
+            <label class="gf-label" for="nombre">Nombre</label>
+            <div class="gf-input-wrap"><i class="fa-solid fa-user gf-input-wrap__icon"></i><input id="nombre" name="nombre" type="text" class="gf-input" value="{{ instructor.nombre if editando else '' }}" minlength="3" maxlength="150" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]+" title="Usa solo letras, espacios y signos básicos." required></div>
+          </div>
+          <div>
+            <label class="gf-label" for="especialidad">Especialidad</label>
+            <input id="especialidad" name="especialidad" type="text" class="gf-input" value="{{ instructor.especialidad if editando else '' }}" placeholder="Ej. Yoga y Pilates" minlength="3" maxlength="100" required>
+          </div>
+          <div>
+            <label class="gf-label" for="experiencia_anos">Experiencia (años)</label>
+            <input id="experiencia_anos" name="experiencia_anos" type="number" min="0" max="60" class="gf-input" value="{{ instructor.experiencia_anos if editando else 0 }}" required>
+          </div>
+          <div>
+            <label class="gf-label" for="correo">Correo</label>
+            <div class="gf-input-wrap"><i class="fa-solid fa-envelope gf-input-wrap__icon"></i><input id="correo" name="correo" type="email" class="gf-input" value="{{ instructor.correo if editando else '' }}" maxlength="120"></div>
+          </div>
+          <div>
+            <label class="gf-label" for="telefono">Teléfono</label>
+            <div class="gf-input-wrap"><i class="fa-solid fa-phone gf-input-wrap__icon"></i><input id="telefono" name="telefono" type="tel" class="gf-input" value="{{ instructor.telefono if editando else '' }}" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 digitos."></div>
+          </div>
+          <div>
+            <label class="gf-label" for="estado">Estado</label>
+            <select id="estado" name="estado" class="gf-input" required>
+              <option value="activo" {% if editando and instructor.estado == 'activo' %}selected{% endif %}>Activo</option>
+              <option value="inactivo" {% if editando and instructor.estado == 'inactivo' %}selected{% endif %}>Inactivo</option>
+              <option value="vacaciones" {% if editando and instructor.estado == 'vacaciones' %}selected{% endif %}>Vacaciones</option>
+            </select>
+          </div>
+        </div>
+        <div class="if-actions">
+          <button type="submit" class="gf-btn gf-btn--primary"><i class="fa-solid fa-floppy-disk"></i> {{ 'Guardar cambios' if editando else 'Registrar instructor' }}</button>
+          <a href="{{ url_for('instructores') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-xmark"></i> Cancelar</a>
+        </div>
+      </form>
+    </div>
+    <div class="gf-card">
+      <div class="if-card-title">Guía rápida</div>
+      <div class="if-card-sub">Un instructor inactivo o de vacaciones no debería asignarse a nuevas clases activas.</div>
+      <div class="if-note">
+        <div class="if-note__item"><strong>Especialidad</strong> Te ayuda a filtrar mejor el catálogo de actividades y a dar contexto visual en listados.</div>
+        <div class="if-note__item"><strong>Estado</strong> Úsalo para controlar disponibilidad real del personal.</div>
+        <div class="if-note__item"><strong>Experiencia</strong> Da valor administrativo y también puede usarse luego en el panel del usuario.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

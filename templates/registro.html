@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymFlow Pro - Registro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #7C3AED;
+      --purple-dark: #6D28D9;
+      --purple-soft: rgba(124,58,237,.08);
+      --orange: #F97316;
+      --green: #16A34A;
+      --danger: #DC2626;
+      --text-1: #0F172A;
+      --text-2: #475569;
+      --text-3: #94A3B8;
+      --border: #E2E8F0;
+      --border-md: #CBD5E1;
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --font-d: 'Sora', sans-serif;
+      --font-b: 'Plus Jakarta Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font-b); background: var(--bg-page); min-height: 100vh; display: flex; }
+    .rg-wrap { display: flex; min-height: 100vh; width: 100%; }
+    .rg-brand {
+      flex: 1;
+      background: linear-gradient(145deg, #0F172A 0%, #312E81 40%, #7C3AED 100%);
+      color: #fff;
+      display: none;
+      position: relative;
+      overflow: hidden;
+      padding: 42px 48px;
+    }
+    .rg-brand::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+    .rg-brand__inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .rg-logo { display: flex; align-items: center; gap: 12px; }
+    .rg-logo__bolt {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.16);
+      border: 1px solid rgba(255,255,255,.22);
+      display: grid;
+      place-items: center;
+    }
+    .rg-logo__text { font-family: var(--font-d); font-size: 1.3rem; }
+    .rg-logo__text strong { font-weight: 800; }
+    .rg-logo__text em { font-style: normal; color: #FDE68A; }
+    .rg-headline {
+      font-family: var(--font-d);
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 18px;
+    }
+    .rg-headline span { display: block; color: #FDE68A; }
+    .rg-tagline { max-width: 360px; color: rgba(255,255,255,.75); line-height: 1.7; }
+    .rg-steps { display: grid; gap: 12px; }
+    .rg-step {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.14);
+    }
+    .rg-step__title {
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #FDE68A;
+      margin-bottom: 4px;
+    }
+    .rg-step__text { font-size: .9rem; color: rgba(255,255,255,.78); }
+    .rg-panel {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 44px 40px;
+      position: relative;
+    }
+    .rg-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--purple), var(--orange));
+    }
+    .rg-header { margin-bottom: 28px; }
+    .rg-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--purple-soft);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .rg-title {
+      font-family: var(--font-d);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .rg-sub { font-size: .88rem; color: var(--text-3); }
+    .rg-flash {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+    }
+    .rg-flash--danger { background: rgba(220,38,38,.08); color: var(--danger); border-color: rgba(220,38,38,.2); }
+    .rg-flash--warning { background: rgba(249,115,22,.08); color: #EA580C; border-color: rgba(249,115,22,.2); }
+    .rg-flash--info, .rg-flash--success { background: rgba(22,163,74,.08); color: var(--green); border-color: rgba(22,163,74,.2); }
+    .rg-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+    .rg-full { grid-column: 1 / -1; }
+    .rg-field label {
+      display: block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 7px;
+    }
+    .rg-input-wrap { position: relative; }
+    .rg-input-wrap__icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-size: .85rem;
+    }
+    .rg-input {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-md);
+      border-radius: 10px;
+      padding: 11px 14px 11px 40px;
+      color: var(--text-1);
+      font-size: .9rem;
+      font-weight: 500;
+    }
+    .rg-input:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+    }
+    select.rg-input {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2394A3B8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 34px;
+    }
+    .rg-submit {
+      width: 100%;
+      margin-top: 18px;
+      padding: 13px;
+      font-family: var(--font-d);
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(124,58,237,.35);
+    }
+    .rg-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--bg-page);
+      border: 1px solid var(--border);
+      font-size: .84rem;
+      color: var(--text-2);
+      line-height: 1.65;
+    }
+    .rg-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      color: var(--text-2);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .rg-back:hover { color: var(--purple); }
+    @media (min-width: 920px) { .rg-brand { display: flex; } }
+    @media (max-width: 620px) {
+      .rg-panel { padding: 36px 22px; }
+      .rg-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="rg-wrap">
+  <div class="rg-brand">
+    <div class="rg-brand__inner">
+      <div class="rg-logo">
+        <div class="rg-logo__bolt"><i class="fa-solid fa-bolt"></i></div>
+        <span class="rg-logo__text">Gym<strong>Flow</strong><em>Pro</em></span>
+      </div>
+      <div>
+        <h1 class="rg-headline">Comienza tu <span>registro fitness</span></h1>
+        <p class="rg-tagline">Registrate como miembro, espera la aprobacion administrativa y despues activa tu membresia para entrar al sistema.</p>
+      </div>
+      <div class="rg-steps">
+        <div class="rg-step">
+          <div class="rg-step__title">1. Registro</div>
+          <div class="rg-step__text">Capturas tus datos basicos y objetivo fitness.</div>
+        </div>
+        <div class="rg-step">
+          <div class="rg-step__title">2. Aprobacion</div>
+          <div class="rg-step__text">El administrador valida tu alta y habilita tu acceso.</div>
+        </div>
+        <div class="rg-step">
+          <div class="rg-step__title">3. Pago y activacion</div>
+          <div class="rg-step__text">Despues de la aprobacion se registra la membresia y el pago.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="rg-panel">
+    <div class="rg-header">
+      <div class="rg-eyebrow"><i class="fa-solid fa-user-plus"></i> Nuevo miembro</div>
+      <h1 class="rg-title">Registrate en GymFlow Pro</h1>
+      <p class="rg-sub">Tu cuenta quedara pendiente hasta que un administrador la apruebe.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="rg-flash rg-flash--{{ cat }}">
+            <i class="fa-solid {% if cat == 'danger' %}fa-circle-xmark{% elif cat == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('registro') }}" autocomplete="off">
+      <div class="rg-grid">
+        <div class="rg-field rg-full">
+          <label for="nombre_completo">Nombre completo</label>
+          <div class="rg-input-wrap">
+            <i class="fa-solid fa-user rg-input-wrap__icon"></i>
+            <input id="nombre_completo" name="nombre_completo" type="text" class="rg-input" minlength="3" maxlength="150" title="Usa un nombre real." required>
+          </div>
+        </div>
+        <div class="rg-field">
+          <label for="correo">Correo</label>
+          <div class="rg-input-wrap">
+            <i class="fa-solid fa-envelope rg-input-wrap__icon"></i>
+            <input id="correo" name="correo" type="email" class="rg-input" maxlength="120" required>
+          </div>
+        </div>
+        <div class="rg-field">
+          <label for="password">Contrasena</label>
+          <div class="rg-input-wrap">
+            <i class="fa-solid fa-lock rg-input-wrap__icon"></i>
+            <input id="password" name="password" type="password" class="rg-input" minlength="6" required>
+          </div>
+        </div>
+        <div class="rg-field">
+          <label for="edad">Edad</label>
+          <div class="rg-input-wrap">
+            <i class="fa-solid fa-hashtag rg-input-wrap__icon"></i>
+            <input id="edad" name="edad" type="number" min="12" max="99" class="rg-input" required>
+          </div>
+        </div>
+        <div class="rg-field">
+          <label for="sexo">Sexo</label>
+          <select id="sexo" name="sexo" class="rg-input" required>
+            <option value="">Selecciona una opcion</option>
+            <option value="masculino">Masculino</option>
+            <option value="femenino">Femenino</option>
+            <option value="otro">Otro</option>
+          </select>
+        </div>
+        <div class="rg-field rg-full">
+          <label for="telefono">Telefono</label>
+          <div class="rg-input-wrap">
+            <i class="fa-solid fa-phone rg-input-wrap__icon"></i>
+            <input id="telefono" name="telefono" type="tel" class="rg-input" inputmode="numeric" minlength="10" maxlength="10" pattern="[0-9]{10}" title="Ingresa exactamente 10 digitos.">
+          </div>
+        </div>
+        <div class="rg-field rg-full">
+          <label for="objetivo_fitness">Objetivo fitness</label>
+          <select id="objetivo_fitness" name="objetivo_fitness" class="rg-input" required>
+            <option value="">Selecciona tu objetivo</option>
+            <option value="bajar_peso">Bajar peso</option>
+            <option value="ganar_musculo">Ganar musculo</option>
+            <option value="resistencia">Resistencia</option>
+            <option value="salud_general">Salud general</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="rg-submit"><i class="fa-solid fa-paper-plane"></i> Enviar solicitud de registro</button>
+    </form>
+
+    <div class="rg-note">El pago no se registra todavia en esta pantalla. Primero el administrador aprueba tu alta y luego activa tu membresia dentro del sistema.</div>
+    <a href="{{ url_for('login') }}" class="rg-back"><i class="fa-solid fa-arrow-left"></i> Volver al inicio de sesion</a>
+  </div>
+</div>
+</body>
+</html>

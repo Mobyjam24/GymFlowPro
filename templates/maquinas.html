@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block title %}Máquinas - GymFlow Pro{% endblock %}
+{% block page_title %}Máquinas{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mq-grid { display:grid; grid-template-columns:1fr 340px; gap:16px; }
+  .mq-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  .mq-empty { text-align:center; padding:34px 18px; color:var(--text-3); }
+  .mq-empty i { display:block; font-size:2rem; color:var(--purple); margin-bottom:10px; }
+  .mq-history { display:grid; gap:10px; }
+  .mq-history__item { padding:12px 14px; border-radius:var(--radius-m); background:var(--bg-card); border:1px solid var(--border); }
+  .mq-history__title { font-size:.84rem; font-weight:600; color:var(--text-1); }
+  .mq-history__meta { font-size:.74rem; color:var(--text-3); margin-top:4px; }
+  @media (max-width:1080px){ .mq-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Inventario de <span>Máquinas</span></h1>
+      <p class="gf-page-header__sub">Monitorea estado, uso y mantenimiento del equipamiento del gimnasio.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('maquina_nueva') }}" class="gf-btn gf-btn--primary"><i class="fa-solid fa-plus"></i> Nueva máquina</a>
+    </div>
+  </div>
+
+  <div class="mq-grid">
+    <div class="gf-card">
+      <div class="gf-table-wrap">
+        <table class="gf-table">
+          <thead>
+            <tr>
+              <th>Máquina</th>
+              <th>Tipo</th>
+              <th>Uso</th>
+              <th>Último mantenimiento</th>
+              <th>Estado</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if maquinas %}
+              {% for maquina in maquinas %}
+                <tr>
+                  <td>
+                    <div style="font-weight:600">{{ maquina.nombre }}</div>
+                    <div style="font-size:.74rem;color:var(--text-3)">{{ maquina.marca or 'Sin marca' }} · {{ maquina.ubicacion or 'Área principal' }}</div>
+                  </td>
+                  <td>{{ maquina.tipo }}</td>
+                  <td>{{ maquina.horas_uso }} h</td>
+                  <td>{{ maquina.ultimo_mantenimiento or 'Sin registro' }}</td>
+                  <td>
+                    <span class="gf-status {% if maquina.estado == 'activa' %}gf-status--ok{% elif maquina.estado == 'mantenimiento' %}gf-status--warn{% else %}gf-status--bad{% endif %}">
+                      {{ maquina.estado|replace('_', ' ')|title }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="mq-actions">
+                      <a href="{{ url_for('maquina_editar', mqid=maquina.id) }}" class="gf-btn gf-btn--ghost gf-btn--sm"><i class="fa-solid fa-pen"></i> Editar</a>
+                      <form method="POST" action="{{ url_for('maquina_eliminar', mqid=maquina.id) }}" onsubmit="return confirm('¿Eliminar {{ maquina.nombre }}?');">
+                        <button type="submit" class="gf-btn gf-btn--danger gf-btn--sm"><i class="fa-solid fa-trash"></i> Eliminar</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="6"><div class="mq-empty"><i class="fa-solid fa-gears"></i><div>No hay máquinas registradas.</div></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="gf-card">
+      <div class="af-card-title">Historial reciente</div>
+      <div class="af-card-sub">Últimos mantenimientos capturados en el sistema.</div>
+      <div class="mq-history">
+        {% if historial %}
+          {% for item in historial %}
+            <div class="mq-history__item">
+              <div class="mq-history__title">{{ item.tipo|title }} · Máquina #{{ item.maquina_id }}</div>
+              <div class="mq-history__meta">{{ item.fecha }} · {{ item.tecnico or 'Sin técnico' }}</div>
+              <div class="mq-history__meta">{{ item.descripcion or 'Sin descripción' }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="mq-empty"><i class="fa-solid fa-screwdriver-wrench"></i><div>Sin movimientos de mantenimiento.</div></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

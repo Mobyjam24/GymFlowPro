@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Membresias - GymFlow Pro{% endblock %}
+{% block page_title %}Membresias{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Control de <span>Membresias</span></h1>
+      <p class="gf-page-header__sub">Administra vigencias, pagos iniciales y estado de las suscripciones del gimnasio.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('membresia_nueva') }}" class="gf-btn gf-btn--primary"><i class="fa-solid fa-plus"></i> Nueva membresia</a>
+    </div>
+  </div>
+
+  {% if pendientes_pago %}
+    <div class="gf-card" style="margin-bottom:16px">
+      <div class="gf-card__title">Pendientes de activacion y pago</div>
+      <div class="gf-card__sub">Miembros aprobados que todavia no tienen una membresia activa registrada.</div>
+      <div class="gf-table-wrap">
+        <table class="gf-table">
+          <thead>
+            <tr>
+              <th>Miembro</th>
+              <th>Correo</th>
+              <th>Objetivo</th>
+              <th>Registro</th>
+              <th class="text-end">Accion</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for miembro in pendientes_pago %}
+              <tr>
+                <td>{{ miembro.nombre_completo }}</td>
+                <td>{{ miembro.correo }}</td>
+                <td>{{ miembro.objetivo_fitness|replace('_', ' ')|title }}</td>
+                <td>{{ miembro.fecha_registro }}</td>
+                <td class="text-end">
+                  <a href="{{ url_for('membresia_nueva', miembro_id=miembro.id) }}" class="gf-btn gf-btn--primary gf-btn--sm">
+                    <i class="fa-solid fa-credit-card"></i> Registrar membresia
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="gf-card" style="margin-bottom:16px">
+    <div class="gf-card__title">Membresias activas</div>
+    <div class="gf-card__sub">Solo se muestran membresias vigentes. El historial vencido queda separado abajo.</div>
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Miembro</th>
+            <th>Tipo</th>
+            <th>Periodo</th>
+            <th>Monto</th>
+            <th>Dias restantes</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if membresias %}
+            {% for membresia in membresias %}
+              <tr>
+                <td>{{ membresia.nombre_completo }}</td>
+                <td>{{ membresia.tipo|title }}</td>
+                <td>{{ membresia.fecha_inicio }} - {{ membresia.fecha_fin }}</td>
+                <td>${{ '%.2f'|format(membresia.monto) }}</td>
+                <td>{{ membresia.dias_restantes }}</td>
+                <td><span class="gf-status gf-status--ok">Activa</span></td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6"><div style="text-align:center;padding:34px 18px;color:var(--text-3)">No hay membresias activas.</div></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="gf-card">
+    <div class="gf-card__title">Historial vencido o cancelado</div>
+    <div class="gf-card__sub">Registros anteriores conservados como referencia administrativa.</div>
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Miembro</th>
+            <th>Tipo</th>
+            <th>Periodo</th>
+            <th>Monto</th>
+            <th>Dias</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if historial_membresias %}
+            {% for membresia in historial_membresias %}
+              <tr>
+                <td>{{ membresia.nombre_completo }}</td>
+                <td>{{ membresia.tipo|title }}</td>
+                <td>{{ membresia.fecha_inicio }} - {{ membresia.fecha_fin }}</td>
+                <td>${{ '%.2f'|format(membresia.monto) }}</td>
+                <td>{{ membresia.dias_restantes }}</td>
+                <td><span class="gf-status {% if membresia.estado == 'cancelada' %}gf-status--warn{% else %}gf-status--bad{% endif %}">{{ membresia.estado|title }}</span></td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6"><div style="text-align:center;padding:28px 18px;color:var(--text-3)">Sin historial vencido o cancelado.</div></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard — GymFlow Pro{% endblock %}
+
+{% block page_icon %}<i class="fa-solid fa-gauge-high"></i>{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* Grid de KPIs */
+  .db-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+
+  /* Grid de gráficas 2 columnas */
+  .db-charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 24px; }
+
+  /* Grid inferior: alertas + membresías */
+  .db-bottom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Encabezado de card con línea de acento */
+  .db-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .db-card-header__title {
+    font-family: var(--font-d);
+    font-size: 1rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--text-1);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .db-card-header__title i { color: var(--purple); font-size: .85rem; }
+  .db-card-header__action { font-size: .75rem; color: var(--text-3); }
+  .db-card-header__action:hover { color: var(--purple); }
+
+  /* Canvas de gráficas */
+  .db-chart-canvas { position: relative; height: 220px; }
+
+
+  .db-summary { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; }
+  .db-summary__item { padding:14px; border:1px solid var(--border); border-radius:18px; background:rgba(255,255,255,.04); }
+  .db-summary__label { display:block; color:var(--text-3); font-size:.72rem; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+  .db-summary__value { font-family:var(--font-d); font-size:1.8rem; font-weight:800; color:var(--purple); line-height:1; }
+  .db-summary__value--warn { color:var(--warning); }
+  .db-summary__value--bad { color:var(--danger); }
+
+  /* Cupo barra mini */
+  .db-cupo-row { display: flex; flex-direction: column; gap: 4px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .db-cupo-row:last-child { border-bottom: none; }
+  .db-cupo-header { display: flex; justify-content: space-between; font-size: .82rem; }
+  .db-cupo-name { font-weight: 500; }
+  .db-cupo-num  { color: var(--text-3); font-size: .78rem; }
+
+  /* Vacío */
+  .db-empty { text-align: center; padding: 24px; color: var(--text-3); font-size: .84rem; }
+  .db-empty i { display: block; font-size: 1.8rem; margin-bottom: 6px; }
+
+  @media (max-width: 768px) {
+    .db-bottom-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+
+  <!-- Encabezado de página -->
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Panel de <span>Control</span></h1>
+      <p class="gf-page-header__sub">Resumen general del gimnasio en tiempo real</p>
+    </div>
+  </div>
+
+  <!-- ── KPIs ── -->
+  <div class="db-kpi-grid">
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--accent"><i class="fa-solid fa-users"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">Miembros activos</p>
+        <p class="gf-kpi__value gf-kpi__value--accent">{{ total_miembros }}</p>
+        <p class="gf-kpi__sub">miembros registrados</p>
+      </div>
+    </div>
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--info"><i class="fa-solid fa-user-tie"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">Instructores</p>
+        <p class="gf-kpi__value">{{ total_instructores }}</p>
+        <p class="gf-kpi__sub">instructores activos</p>
+      </div>
+    </div>
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--success"><i class="fa-solid fa-calendar-check"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">Clases activas</p>
+        <p class="gf-kpi__value gf-kpi__value--success">{{ total_clases }}</p>
+        <p class="gf-kpi__sub">clases programadas</p>
+      </div>
+    </div>
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--warning"><i class="fa-solid fa-gears"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">En mantenimiento</p>
+        <p class="gf-kpi__value gf-kpi__value--warning">{{ maquinas_mant }}</p>
+        <p class="gf-kpi__sub">máquinas en revisión</p>
+      </div>
+    </div>
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--danger"><i class="fa-solid fa-circle-xmark"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">Fuera de servicio</p>
+        <p class="gf-kpi__value gf-kpi__value--danger">{{ maquinas_fuera }}</p>
+        <p class="gf-kpi__sub">máquinas inactivas</p>
+      </div>
+    </div>
+
+    <div class="gf-kpi">
+      <div class="gf-kpi__icon gf-kpi__icon--accent"><i class="fa-solid fa-dollar-sign"></i></div>
+      <div class="gf-kpi__body">
+        <p class="gf-kpi__label">Ingresos del mes</p>
+        <p class="gf-kpi__value gf-kpi__value--accent">
+          ${{ "{:,.0f}".format(ingresos_mes) }}
+        </p>
+        <p class="gf-kpi__sub">MXN este mes</p>
+      </div>
+    </div>
+
+  </div>
+  <!-- /KPIs -->
+
+  <!-- ── Gráficas ── -->
+  <div class="db-charts-grid">
+
+    <!-- Ingresos por mes -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title"><i class="fa-solid fa-chart-line"></i> Ingresos por mes</span>
+        <span class="db-card-header__action">Últimos 6 meses</span>
+      </div>
+      <div class="db-chart-canvas">
+        <canvas id="chartIngresos"></canvas>
+      </div>
+    </div>
+
+    <!-- Clases populares -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title"><i class="fa-solid fa-fire"></i> Clases más populares</span>
+        <span class="db-card-header__action">por inscritos</span>
+      </div>
+      <div class="db-chart-canvas">
+        <canvas id="chartClases"></canvas>
+      </div>
+    </div>
+
+    <!-- Estado de máquinas -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title"><i class="fa-solid fa-circle-half-stroke"></i> Estado de máquinas</span>
+        <span class="db-card-header__action">inventario total</span>
+      </div>
+      <div class="db-chart-canvas">
+        <canvas id="chartMaquinas"></canvas>
+      </div>
+    </div>
+
+    <!-- Ocupación de clases -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title"><i class="fa-solid fa-chart-bar"></i> Ocupación de clases</span>
+        <a href="{{ url_for('actividades') }}" class="db-card-header__action">Ver todas →</a>
+      </div>
+      {% if clases_populares %}
+        {% for c in clases_populares %}
+          {% set pct = ((c.inscritos / c.cupo_maximo) * 100)|int if c.cupo_maximo else 0 %}
+          <div class="db-cupo-row">
+            <div class="db-cupo-header">
+              <span class="db-cupo-name">{{ c.nombre }}</span>
+              <span class="db-cupo-num">{{ c.inscritos }}/{{ c.cupo_maximo }} inscritos</span>
+            </div>
+            <div class="gf-prog">
+              <div class="gf-prog__bar {% if pct >= 90 %}gf-prog__bar--bad{% elif pct >= 70 %}gf-prog__bar--warn{% else %}gf-prog__bar--ok{% endif %}"
+                   style="width: {{ [pct, 100]|min }}%"></div>
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="db-empty"><i class="fa-solid fa-calendar-xmark"></i> Sin datos de clases</div>
+      {% endif %}
+    </div>
+
+  </div>
+  <!-- /Gráficas -->
+
+  <!-- ── Fila inferior ── -->
+  <div class="db-bottom-grid">
+
+    <!-- Alertas recientes -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title">
+          <i class="fa-solid fa-bell"></i> Alertas
+          {% if total_alertas > 0 %}
+            <span class="gf-nav__badge" style="margin-left:4px">{{ total_alertas }}</span>
+          {% endif %}
+        </span>
+        <a href="{{ url_for('alertas_lista') }}" class="db-card-header__action">Ver todas →</a>
+      </div>
+
+      {% if total_alertas > 0 %}
+        <div class="db-summary">
+          <div class="db-summary__item">
+            <span class="db-summary__label">Alta</span>
+            <span class="db-summary__value db-summary__value--bad">{{ alertas_resumen.alta }}</span>
+          </div>
+          <div class="db-summary__item">
+            <span class="db-summary__label">Media</span>
+            <span class="db-summary__value db-summary__value--warn">{{ alertas_resumen.media }}</span>
+          </div>
+          <div class="db-summary__item">
+            <span class="db-summary__label">Baja</span>
+            <span class="db-summary__value">{{ alertas_resumen.baja }}</span>
+          </div>
+        </div>
+      {% else %}
+        <div class="db-empty">
+          <i class="fa-solid fa-check-circle" style="color:var(--success)"></i>
+          Sin alertas pendientes
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Vencimientos de membresias -->
+    <div class="gf-card">
+      <div class="db-card-header">
+        <span class="db-card-header__title"><i class="fa-solid fa-id-card"></i> Membresias por vencer</span>
+        <a href="{{ url_for('membresias') }}" class="db-card-header__action">Ver todas -></a>
+      </div>
+
+      {% if vencimientos_resumen and vencimientos_resumen.total > 0 %}
+        <div class="db-summary">
+          <div class="db-summary__item">
+            <span class="db-summary__label">Proximas</span>
+            <span class="db-summary__value">{{ vencimientos_resumen.total }}</span>
+          </div>
+          <div class="db-summary__item">
+            <span class="db-summary__label">Criticas</span>
+            <span class="db-summary__value db-summary__value--bad">{{ vencimientos_resumen.criticas }}</span>
+          </div>
+          <div class="db-summary__item">
+            <span class="db-summary__label">Menor plazo</span>
+            <span class="db-summary__value db-summary__value--warn">{{ vencimientos_resumen.minimo_dias }}d</span>
+          </div>
+        </div>
+      {% else %}
+        <div class="db-empty">
+          <i class="fa-solid fa-circle-check" style="color:var(--success)"></i>
+          Ninguna membresia proxima a vencer
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+  <!-- /Fila inferior -->
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+/* Variables inyectadas por Jinja para charts.js */
+var GF_INGRESOS_LABELS = {{ ingresos_chart | map(attribute='mes')      | list | tojson }};
+var GF_INGRESOS_DATA   = {{ ingresos_chart | map(attribute='total')    | list | tojson }};
+var GF_CLASES_LABELS   = {{ clases_populares | map(attribute='nombre') | list | tojson }};
+var GF_CLASES_DATA     = {{ clases_populares | map(attribute='inscritos') | list | tojson }};
+var GF_MAQ_LABELS      = {{ estado_maquinas | map(attribute='estado')  | list | tojson }};
+var GF_MAQ_DATA        = {{ estado_maquinas | map(attribute='total')   | list | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

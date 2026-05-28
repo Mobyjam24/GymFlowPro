@@ -1,0 +1,243 @@
+GymFlow Pro - Documentacion del proyecto
+========================================
+
+Integrantes:
+-Cabrera Trejo Jose Luis
+-Martinez Gutiérrez Josue de Jesús
+-Ramirez Rosales Diego
+
+Grupo: 2601, 2652
+Profesor: Antonio Gama Campillo
+
+1. Nombre del proyecto
+----------------------
+GymFlow Pro
+
+
+2. Descripcion general
+----------------------
+GymFlow Pro es un sistema web para la administracion de un gimnasio. Permite controlar miembros, instructores, actividades, maquinas, membresias, pagos, inscripciones y alertas operativas desde una interfaz tipo dashboard.
+
+El proyecto fue desarrollado como una aplicacion web con Python, Flask, MySQL, HTML, CSS, JavaScript, Bootstrap y Chart.js, sin usar APIs externas ni frameworks complejos.
+
+3. Objetivo del portal
+----------------------
+El objetivo principal es facilitar la gestion diaria de un gimnasio mediante una plataforma centralizada, visual y facil de usar.
+
+Objetivos especificos:
+- Controlar usuarios con roles de administrador y miembro.
+- Registrar y administrar miembros, instructores, clases, maquinas, membresias y pagos.
+- Evitar sobrecupo en clases mediante validacion automatica y sincronizacion de cupos.
+- Generar alertas de mantenimiento, pagos, membresias y alta demanda.
+- Recomendar actividades al usuario segun su objetivo fitness.
+- Mostrar indicadores administrativos mediante graficas y tarjetas.
+
+4. Usuarios principales
+-----------------------
+Administrador:
+- Necesita consultar el estado general del gimnasio.
+- Gestiona miembros, instructores, actividades, maquinas, membresias y pagos.
+- Revisa alertas y toma decisiones operativas.
+
+Usuario / miembro:
+- Consulta sus datos y membresia.
+- Ve clases disponibles.
+- Se inscribe o cancela inscripciones.
+- Recibe recomendaciones personalizadas.
+
+5. Solucion tecnologica
+-----------------------
+Backend:
+- Python
+- Flask
+- PyMySQL
+- Werkzeug para hash de contrasenas
+
+Base de datos:
+- MySQL
+- Archivo schema.sql con tablas, relaciones y datos de prueba.
+
+Frontend:
+- HTML
+- CSS personalizado
+- Bootstrap
+- JavaScript
+- Chart.js para graficas
+
+6. Arquitectura del sistema
+---------------------------
+app.py:
+- Archivo principal de Flask.
+- Define rutas, sesiones, login, roles, CRUDs y operaciones principales.
+
+config.py:
+- Configuracion general de Flask, MySQL y reglas inteligentes.
+
+schema.sql:
+- Script de creacion de base de datos.
+- Incluye tablas, llaves primarias, llaves foraneas y datos de prueba.
+
+services/:
+- Contiene la logica inteligente separada del controlador principal.
+- mantenimiento.py: evalua maquinas y genera prioridad de mantenimiento.
+- recomendaciones.py: recomienda clases segun objetivo fitness.
+- alertas.py: genera alertas automaticas del sistema.
+
+templates/:
+- Vistas HTML del sistema.
+- Incluye login, dashboard, CRUDs, panel de usuario y error.
+
+static/:
+- Archivos CSS y JavaScript.
+- Define estilos visuales y soporte de graficas.
+
+7. Base de datos
+----------------
+Tablas principales:
+- usuarios
+- miembros
+- instructores
+- actividades
+- inscripciones
+- maquinas
+- mantenimientos
+- membresias
+- pagos
+- alertas
+
+Relaciones importantes:
+- usuarios se relaciona con miembros.
+- miembros se relaciona con inscripciones y membresias.
+- actividades se relaciona con instructores e inscripciones.
+- maquinas se relaciona con mantenimientos.
+- membresias se relaciona con pagos.
+
+8. Flujo de navegacion
+----------------------
+Administrador:
+1. Inicia sesion.
+2. Entra al dashboard.
+3. Gestiona miembros, instructores, actividades, maquinas, membresias y pagos.
+4. Revisa alertas del sistema.
+
+Usuario:
+1. Se registra desde el login.
+2. Espera aprobacion del administrador.
+3. Inicia sesion cuando la cuenta es aprobada.
+4. Consulta clases, membresia y recomendaciones.
+5. Se inscribe o cancela clases.
+
+9. Logica adicional / innovacion
+--------------------------------
+El proyecto no es solamente un CRUD. Incluye logica propia:
+
+Control de cupo:
+- Antes de inscribir a un usuario, el sistema valida cupo disponible.
+- No permite superar el cupo maximo.
+- Sincroniza el cupo actual con las inscripciones activas para evitar datos desfasados.
+
+Mantenimiento inteligente:
+- Evalua maquinas por estado, horas de uso y fecha de ultimo mantenimiento.
+- Genera alertas cuando una maquina requiere revision.
+
+Recomendaciones:
+- Sugiere actividades segun objetivo fitness:
+  - Bajar peso: cardio, spinning, funcional.
+  - Ganar musculo: pesas, crossfit.
+  - Resistencia: spinning, crossfit, funcional.
+  - Salud general: yoga, funcional, cardio.
+
+Alertas automaticas:
+- Maquinas fuera de servicio.
+- Mantenimiento requerido.
+- Membresias proximas a vencer.
+- Pagos pendientes.
+- Clases llenas.
+- Alta demanda.
+- Usuarios inactivos.
+
+10. Diseno visual
+-----------------
+El sistema usa una interfaz tipo dashboard con:
+- Sidebar fijo.
+- Tarjetas de indicadores.
+- Badges de estado.
+- Tablas limpias.
+- Graficas con Chart.js.
+- Paleta moderna con acentos morados y fitness.
+- Formularios con validaciones visuales.
+
+11. Gestion del proyecto
+------------------------
+Division sugerida del equipo:
+
+Integrante 1:
+- Base de datos.
+- app.py.
+- Login, roles y rutas principales.
+
+Integrante 2:
+- Frontend.
+- Templates.
+- CSS.
+- Dashboard y Chart.js.
+
+Integrante 3:
+- Servicios inteligentes.
+- Mantenimiento.
+- Recomendaciones.
+- Alertas.
+- Documentacion.
+
+12. Pruebas manuales
+--------------------
+Pruebas recomendadas:
+- Login administrador.
+- Login usuario.
+- Registro publico de nuevo miembro.
+- Aprobacion de miembro.
+- Registro de membresia y pago.
+- Crear, editar y eliminar miembros.
+- Crear, editar y eliminar instructores.
+- Crear, editar y eliminar actividades.
+- Inscribir y cancelar clase.
+- Validar que no se supere el cupo maximo.
+- Crear y editar maquinas.
+- Revisar alertas.
+- Revisar dashboard y graficas.
+
+13. Instalacion resumida
+------------------------
+1. Crear entorno virtual:
+python -m venv .venv
+
+2. Activar entorno:
+.\.venv\Scripts\activate
+
+3. Instalar dependencias:
+pip install -r requirements.txt
+
+4. Importar schema.sql en MySQL.
+
+5. Configurar contrasena de MySQL:
+$env:MYSQL_PASSWORD="tu_password"
+
+6. Ejecutar:
+python app.py
+
+7. Abrir:
+http://127.0.0.1:5000
+
+14. Entregables
+---------------
+- app.py
+- config.py
+- crear_zip.ps1
+- requirements.txt
+- schema.sql
+- README.md
+- CREDENCIALES_DE_PRUEBA.txt
+- DOCUMENTACION_PROYECTO.txt
+- services/
+- static/
+- templates/

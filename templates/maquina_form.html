@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar máquina' if accion == 'editar' else 'Nueva máquina' }} - GymFlow Pro{% endblock %}
+{% block page_title %}Máquina{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mqf-layout { display:grid; grid-template-columns:1.2fr .8fr; gap:16px; }
+  .mqf-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; }
+  .mqf-grid--full { grid-column:1 / -1; }
+  .mqf-card-title { font-family:var(--font-d); font-size:1.2rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; margin-bottom:4px; }
+  .mqf-card-sub { color:var(--text-3); font-size:.82rem; margin-bottom:16px; }
+  .mqf-note { display:grid; gap:12px; }
+  .mqf-note__item { padding:12px 14px; border-radius:var(--radius-m); background:var(--bg-card); border:1px solid var(--border); }
+  .mqf-note__item strong { display:block; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--purple); margin-bottom:4px; }
+  .mqf-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  @media (max-width:960px){ .mqf-layout { grid-template-columns:1fr; } }
+  @media (max-width:640px){ .mqf-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set editando = accion == 'editar' %}
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">{{ 'Editar' if editando else 'Nueva' }} <span>Máquina</span></h1>
+      <p class="gf-page-header__sub">Registra el equipo y su estado operativo para mantenimiento inteligente.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('maquinas') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-arrow-left"></i> Volver</a>
+    </div>
+  </div>
+
+  <div class="mqf-layout">
+    <div class="gf-card">
+      <div class="mqf-card-title">Ficha técnica</div>
+      <div class="mqf-card-sub">Estos datos alimentan alertas de mantenimiento y disponibilidad de máquinas.</div>
+      <form method="POST" action="{{ url_for('maquina_editar', mqid=maquina.id) if editando else url_for('maquina_nueva') }}">
+        <div class="mqf-grid">
+          <div class="mqf-grid--full"><label class="gf-label" for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" class="gf-input" value="{{ maquina.nombre if editando else '' }}" minlength="3" maxlength="120" required></div>
+          <div><label class="gf-label" for="tipo">Tipo</label><input id="tipo" name="tipo" type="text" class="gf-input" value="{{ maquina.tipo if editando else '' }}" placeholder="Cardio, Fuerza, Funcional" minlength="3" maxlength="80" required></div>
+          <div><label class="gf-label" for="marca">Marca</label><input id="marca" name="marca" type="text" class="gf-input" value="{{ maquina.marca if editando else '' }}" maxlength="80"></div>
+          <div><label class="gf-label" for="fecha_compra">Fecha de compra</label><input id="fecha_compra" name="fecha_compra" type="date" class="gf-input" value="{{ maquina.fecha_compra if editando else '' }}"></div>
+          <div><label class="gf-label" for="estado">Estado</label><select id="estado" name="estado" class="gf-input"><option value="activa" {% if editando and maquina.estado == 'activa' %}selected{% endif %}>Activa</option><option value="mantenimiento" {% if editando and maquina.estado == 'mantenimiento' %}selected{% endif %}>Mantenimiento</option><option value="fuera_de_servicio" {% if editando and maquina.estado == 'fuera_de_servicio' %}selected{% endif %}>Fuera de servicio</option></select></div>
+          <div><label class="gf-label" for="horas_uso">Horas de uso</label><input id="horas_uso" name="horas_uso" type="number" min="0" class="gf-input" value="{{ maquina.horas_uso if editando else 0 }}"></div>
+          <div><label class="gf-label" for="ultimo_mantenimiento">Último mantenimiento</label><input id="ultimo_mantenimiento" name="ultimo_mantenimiento" type="date" class="gf-input" value="{{ maquina.ultimo_mantenimiento if editando else '' }}"></div>
+          <div><label class="gf-label" for="ubicacion">Ubicación</label><input id="ubicacion" name="ubicacion" type="text" class="gf-input" value="{{ maquina.ubicacion if editando else 'Área principal' }}" maxlength="100"></div>
+          <div class="mqf-grid--full"><label class="gf-label" for="observaciones">Observaciones</label><textarea id="observaciones" name="observaciones" class="gf-input" rows="4">{{ maquina.observaciones if editando else '' }}</textarea></div>
+        </div>
+        <div class="mqf-actions">
+          <button type="submit" class="gf-btn gf-btn--primary"><i class="fa-solid fa-floppy-disk"></i> {{ 'Guardar cambios' if editando else 'Registrar máquina' }}</button>
+          <a href="{{ url_for('maquinas') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-xmark"></i> Cancelar</a>
+        </div>
+      </form>
+    </div>
+    <div class="gf-card">
+      <div class="mqf-card-title">Guía rápida</div>
+      <div class="mqf-card-sub">Mientras más preciso sea el registro, más útiles serán las alertas automáticas.</div>
+      <div class="mqf-note">
+        <div class="mqf-note__item"><strong>Horas de uso</strong> Son parte central del cálculo de prioridad de mantenimiento.</div>
+        <div class="mqf-note__item"><strong>Estado</strong> “Fuera de servicio” y “mantenimiento” impactan el dashboard y la operación.</div>
+        <div class="mqf-note__item"><strong>Último mantenimiento</strong> Si lo dejas vacío, el sistema lo interpreta como una señal de revisión pendiente.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

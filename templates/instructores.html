@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Instructores - GymFlow Pro{% endblock %}
+{% block page_title %}Instructores{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ins-grid { display:grid; grid-template-columns:280px 1fr; gap:16px; margin-bottom:20px; }
+  .ins-stat__eyebrow { font-size:.67rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+  .ins-stat__value { font-family:var(--font-d); font-size:3rem; line-height:.9; color:var(--purple); }
+  .ins-stat__sub { font-size:.82rem; color:var(--text-2); }
+  .ins-person { display:flex; gap:10px; align-items:center; min-width:220px; }
+  .ins-avatar { width:36px; height:36px; border-radius:10px; background:var(--purple-soft); color:var(--purple); display:grid; place-items:center; font-family:var(--font-d); font-weight:800; }
+  .ins-person__name { font-weight:600; line-height:1.2; }
+  .ins-person__meta { font-size:.74rem; color:var(--text-3); }
+  .ins-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  .ins-empty { text-align:center; padding:34px 18px; color:var(--text-3); }
+  .ins-empty i { display:block; font-size:2rem; color:var(--purple); margin-bottom:10px; }
+  @media (max-width:960px){ .ins-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set total = instructores|length %}
+  {% set activos = instructores|selectattr('estado', 'equalto', 'activo')|list|length %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Equipo de <span>Instructores</span></h1>
+      <p class="gf-page-header__sub">Administra especialidades, disponibilidad y estado del staff del gimnasio.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('instructor_nuevo') }}" class="gf-btn gf-btn--primary"><i class="fa-solid fa-user-plus"></i> Nuevo instructor</a>
+    </div>
+  </div>
+
+  <div class="ins-grid">
+    <div class="gf-card">
+      <div class="ins-stat__eyebrow">Staff registrado</div>
+      <div class="ins-stat__value">{{ total }}</div>
+      <div class="ins-stat__sub">{{ activos }} instructores activos actualmente</div>
+    </div>
+    <div class="gf-card">
+      <div class="ins-stat__eyebrow">Cobertura operativa</div>
+      <div class="ins-stat__sub">Mantén actualizadas especialidades y estado para no romper la programación de actividades.</div>
+    </div>
+  </div>
+
+  <div class="gf-card">
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Instructor</th>
+            <th>Especialidad</th>
+            <th>Contacto</th>
+            <th>Experiencia</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if instructores %}
+            {% for instructor in instructores %}
+              <tr>
+                <td>
+                  <div class="ins-person">
+                    <div class="ins-avatar">{{ instructor.nombre[0]|upper }}</div>
+                    <div>
+                      <div class="ins-person__name">{{ instructor.nombre }}</div>
+                      <div class="ins-person__meta">Ingreso: {{ instructor.fecha_ingreso }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ instructor.especialidad }}</td>
+                <td>
+                  <div>{{ instructor.correo or 'Sin correo' }}</div>
+                  <div class="ins-person__meta">{{ instructor.telefono or 'Sin teléfono' }}</div>
+                </td>
+                <td>{{ instructor.experiencia_anos }} años</td>
+                <td>
+                  <span class="gf-status {% if instructor.estado == 'activo' %}gf-status--ok{% elif instructor.estado == 'vacaciones' %}gf-status--info{% else %}gf-status--warn{% endif %}">
+                    {{ instructor.estado|title }}
+                  </span>
+                </td>
+                <td>
+                  <div class="ins-actions">
+                    <a href="{{ url_for('instructor_editar', iid=instructor.id) }}" class="gf-btn gf-btn--ghost gf-btn--sm"><i class="fa-solid fa-pen"></i> Editar</a>
+                    <form method="POST" action="{{ url_for('instructor_eliminar', iid=instructor.id) }}" onsubmit="return confirm('¿Eliminar a {{ instructor.nombre }}?');">
+                      <button type="submit" class="gf-btn gf-btn--danger gf-btn--sm"><i class="fa-solid fa-trash"></i> Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="6"><div class="ins-empty"><i class="fa-solid fa-user-slash"></i><div>No hay instructores registrados todavía.</div></div></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar miembro' if accion == 'editar' else 'Nuevo miembro' }} - GymFlow Pro{% endblock %}
+{% block page_title %}Miembro{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mf-layout {
+    display: grid;
+    grid-template-columns: 1.2fr .8fr;
+    gap: 16px;
+  }
+
+  .mf-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .mf-grid--full {
+    grid-column: 1 / -1;
+  }
+
+  .mf-card-title {
+    font-family: var(--font-d);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .mf-card-sub {
+    color: var(--text-3);
+    font-size: .82rem;
+    margin-bottom: 16px;
+  }
+
+  .mf-note {
+    display: grid;
+    gap: 12px;
+  }
+
+  .mf-note__item {
+    padding: 12px 14px;
+    border-radius: var(--radius-m);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+  }
+
+  .mf-note__item strong {
+    display: block;
+    font-size: .76rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--purple);
+    margin-bottom: 4px;
+  }
+
+  .mf-help {
+    color: var(--text-3);
+    font-size: .77rem;
+    margin-top: 6px;
+  }
+
+  .mf-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .mf-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .mf-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set editando = accion == 'editar' %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">
+        {{ 'Editar' if editando else 'Nuevo' }} <span>Miembro</span>
+      </h1>
+      <p class="gf-page-header__sub">
+        {{ 'Actualiza información personal, objetivo fitness y estado del perfil.' if editando else 'Registra un nuevo cliente con acceso al sistema y perfil de gimnasio.' }}
+      </p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('miembros') }}" class="gf-btn gf-btn--ghost">
+        <i class="fa-solid fa-arrow-left"></i> Volver
+      </a>
+    </div>
+  </div>
+
+  <div class="mf-layout">
+    <div class="gf-card">
+      <div class="mf-card-title">{{ 'Perfil del miembro' if editando else 'Alta de miembro' }}</div>
+      <div class="mf-card-sub">Completa los datos esenciales para operar membresías, clases y recomendaciones.</div>
+
+      <form method="POST" action="{{ url_for('miembro_editar', mid=miembro.id) if editando else url_for('miembro_nuevo') }}">
+        <div class="mf-grid">
+          <div class="mf-grid--full">
+            <label class="gf-label" for="nombre_completo">Nombre completo</label>
+            <div class="gf-input-wrap">
+              <i class="fa-solid fa-user gf-input-wrap__icon"></i>
+              <input
+                id="nombre_completo"
+                name="nombre_completo"
+                type="text"
+                class="gf-input"
+                value="{{ miembro.nombre_completo if editando else '' }}"
+                placeholder="Ej. Carlos Mendoza"
+                minlength="3"
+                maxlength="150"
+                pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ\s'.-]+"
+                title="Usa solo letras, espacios y signos básicos."
+                required
+              >
+            </div>
+          </div>
+
+          <div>
+            <label class="gf-label" for="correo">Correo</label>
+            <div class="gf-input-wrap">
+              <i class="fa-solid fa-envelope gf-input-wrap__icon"></i>
+              <input
+                id="correo"
+                name="correo"
+                type="email"
+                class="gf-input"
+                value="{{ miembro.correo if editando else '' }}"
+                placeholder="correo@ejemplo.com"
+                maxlength="120"
+                {% if editando %}readonly{% else %}required{% endif %}
+              >
+            </div>
+            {% if editando %}
+              <div class="mf-help">El correo se creó con el usuario y aquí se muestra como referencia.</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="gf-label" for="password">Contraseña{% if editando %} inicial{% endif %}</label>
+            <div class="gf-input-wrap">
+              <i class="fa-solid fa-lock gf-input-wrap__icon"></i>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                class="gf-input"
+                placeholder="{{ 'No se edita desde esta pantalla' if editando else 'Crea una contraseña segura' }}"
+                minlength="6"
+                {% if editando %}disabled{% else %}required{% endif %}
+              >
+            </div>
+            {% if editando %}
+              <div class="mf-help">La actualización de contraseña puede dejarse para una vista específica más adelante.</div>
+            {% endif %}
+          </div>
+
+          <div>
+            <label class="gf-label" for="edad">Edad</label>
+            <input
+              id="edad"
+              name="edad"
+              type="number"
+              min="12"
+              max="99"
+              class="gf-input"
+              value="{{ miembro.edad if editando else '' }}"
+              placeholder="18"
+              required
+            >
+          </div>
+
+          <div>
+            <label class="gf-label" for="sexo">Sexo</label>
+            <select id="sexo" name="sexo" class="gf-input" required>
+              <option value="">Selecciona una opción</option>
+              <option value="masculino" {% if editando and miembro.sexo == 'masculino' %}selected{% endif %}>Masculino</option>
+              <option value="femenino" {% if editando and miembro.sexo == 'femenino' %}selected{% endif %}>Femenino</option>
+              <option value="otro" {% if editando and miembro.sexo == 'otro' %}selected{% endif %}>Otro</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="gf-label" for="telefono">Teléfono</label>
+            <div class="gf-input-wrap">
+              <i class="fa-solid fa-phone gf-input-wrap__icon"></i>
+              <input
+                id="telefono"
+                name="telefono"
+                type="tel"
+                class="gf-input"
+                value="{{ miembro.telefono if editando else '' }}"
+                placeholder="5512345678"
+                inputmode="numeric"
+                minlength="10"
+                maxlength="10"
+                pattern="[0-9]{10}"
+                title="Ingresa exactamente 10 digitos."
+              >
+            </div>
+          </div>
+
+          <div>
+            <label class="gf-label" for="objetivo_fitness">Objetivo fitness</label>
+            <select id="objetivo_fitness" name="objetivo_fitness" class="gf-input" required>
+              <option value="">Selecciona un objetivo</option>
+              <option value="bajar_peso" {% if editando and miembro.objetivo_fitness == 'bajar_peso' %}selected{% endif %}>Bajar peso</option>
+              <option value="ganar_musculo" {% if editando and miembro.objetivo_fitness == 'ganar_musculo' %}selected{% endif %}>Ganar músculo</option>
+              <option value="resistencia" {% if editando and miembro.objetivo_fitness == 'resistencia' %}selected{% endif %}>Resistencia</option>
+              <option value="salud_general" {% if editando and miembro.objetivo_fitness == 'salud_general' %}selected{% endif %}>Salud general</option>
+            </select>
+          </div>
+
+          {% if editando %}
+            <div>
+              <label class="gf-label" for="estado">Estado</label>
+              <select id="estado" name="estado" class="gf-input" required>
+                <option value="activo" {% if miembro.estado == 'activo' %}selected{% endif %}>Activo</option>
+                <option value="inactivo" {% if miembro.estado == 'inactivo' %}selected{% endif %}>Inactivo</option>
+                <option value="suspendido" {% if miembro.estado == 'suspendido' %}selected{% endif %}>Suspendido</option>
+              </select>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="mf-actions">
+          <button type="submit" class="gf-btn gf-btn--primary">
+            <i class="fa-solid fa-floppy-disk"></i>
+            {{ 'Guardar cambios' if editando else 'Registrar miembro' }}
+          </button>
+          <a href="{{ url_for('miembros') }}" class="gf-btn gf-btn--ghost">
+            <i class="fa-solid fa-xmark"></i> Cancelar
+          </a>
+        </div>
+      </form>
+    </div>
+
+    <div class="gf-card">
+      <div class="mf-card-title">Guía rápida</div>
+      <div class="mf-card-sub">Este módulo alimenta recomendaciones, membresías y seguimiento operativo.</div>
+
+      <div class="mf-note">
+        <div class="mf-note__item">
+          <strong>Objetivo fitness</strong>
+          Define las recomendaciones automáticas que verá el usuario en su panel.
+        </div>
+        <div class="mf-note__item">
+          <strong>Estado del perfil</strong>
+          Un miembro inactivo o suspendido también desactiva el acceso del usuario en tu lógica actual.
+        </div>
+        <div class="mf-note__item">
+          <strong>Dato útil</strong>
+          Mantén nombre, teléfono y objetivo bien capturados para que el dashboard y la atención al cliente tengan contexto real.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

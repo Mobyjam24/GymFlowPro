@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Pagos - GymFlow Pro{% endblock %}
+{% block page_title %}Pagos{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Registro de <span>Pagos</span></h1>
+      <p class="gf-page-header__sub">Consulta pagos completados, pendientes y rechazados por miembro y membresía.</p>
+    </div>
+  </div>
+
+  <div class="gf-card">
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Miembro</th>
+            <th>Membresía</th>
+            <th>Fecha</th>
+            <th>Monto</th>
+            <th>Método</th>
+            <th>Estado</th>
+            <th>Referencia</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if pagos %}
+            {% for pago in pagos %}
+              <tr>
+                <td>{{ pago.nombre_completo }}</td>
+                <td>{{ pago.tipo_membresia|title }}</td>
+                <td>{{ pago.fecha_pago }}</td>
+                <td>${{ '%.2f'|format(pago.monto) }}</td>
+                <td>{{ pago.metodo|title }}</td>
+                <td><span class="gf-status {% if pago.estado == 'completado' %}gf-status--ok{% elif pago.estado == 'pendiente' %}gf-status--warn{% else %}gf-status--bad{% endif %}">{{ pago.estado|title }}</span></td>
+                <td>{{ pago.referencia or 'Sin referencia' }}</td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr><td colspan="7"><div style="text-align:center;padding:34px 18px;color:var(--text-3)">No hay pagos registrados.</div></td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

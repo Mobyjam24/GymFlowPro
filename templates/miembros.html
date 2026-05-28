@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %}Miembros - GymFlow Pro{% endblock %}
+{% block page_title %}Miembros{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mb-grid { display:grid; grid-template-columns:280px 1fr; gap:16px; margin-bottom:20px; }
+  .mb-stat { display:flex; flex-direction:column; gap:8px; }
+  .mb-stat__eyebrow { font-size:.67rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--text-3); }
+  .mb-stat__value { font-family:var(--font-d); font-size:3rem; line-height:.9; color:var(--purple); }
+  .mb-stat__sub { font-size:.82rem; color:var(--text-2); }
+  .mb-toolbar { display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:14px; }
+  .mb-search { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .mb-pending { display:grid; gap:12px; margin-bottom:20px; }
+  .mb-pending__item { display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap; padding:14px 0; border-bottom:1px solid var(--border); }
+  .mb-pending__item:last-child { border-bottom:none; padding-bottom:0; }
+  .mb-pending__meta { display:grid; gap:4px; }
+  .mb-pending__name { font-weight:700; color:var(--text-1); }
+  .mb-pending__sub { font-size:.8rem; color:var(--text-3); }
+  .mb-pending__actions { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; min-width:0; }
+  .mb-pending__actions .gf-btn { white-space:normal; }
+  .mb-search .gf-input-wrap { min-width:min(100%,340px); }
+  .mb-avatar { width:34px; height:34px; border-radius:10px; display:grid; place-items:center; background:var(--purple-soft); color:var(--purple); font-family:var(--font-d); font-size:1rem; font-weight:800; flex-shrink:0; }
+  .mb-person { display:flex; gap:10px; align-items:center; min-width:240px; }
+  .mb-person__name { font-weight:600; color:var(--text-1); line-height:1.2; }
+  .mb-person__meta { font-size:.74rem; color:var(--text-3); }
+  .mb-goal { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:999px; background:rgba(255,255,255,.05); color:var(--text-2); font-size:.72rem; font-weight:600; white-space:nowrap; }
+  .mb-goal i { color:var(--purple); }
+  .mb-actions { display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; }
+  .mb-empty { text-align:center; padding:34px 18px; color:var(--text-3); }
+  .mb-empty i { display:block; font-size:2rem; color:var(--purple); margin-bottom:10px; }
+  @media (max-width:960px){ .mb-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set total = miembros|length %}
+  {% set activos = miembros|selectattr('estado', 'equalto', 'activo')|list|length %}
+  {% set pendientes = miembros|selectattr('usuario_activo', 'equalto', 0)|list|length %}
+  {% set pendientes_pago = miembros|selectattr('usuario_activo', 'equalto', 1)|rejectattr('tiene_membresia_activa')|list|length %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Gestión de <span>Miembros</span></h1>
+      <p class="gf-page-header__sub">Administra perfiles, objetivos fitness, aprobaciones y estado operativo de tus clientes.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('miembro_nuevo') }}" class="gf-btn gf-btn--primary"><i class="fa-solid fa-user-plus"></i> Nuevo miembro</a>
+    </div>
+  </div>
+
+  <div class="mb-grid">
+    <div class="gf-card">
+      <div class="mb-stat">
+        <span class="mb-stat__eyebrow">Miembros visibles</span>
+        <span class="mb-stat__value">{{ total }}</span>
+        <span class="mb-stat__sub">{{ activos }} activos, {{ pendientes }} pendientes y {{ pendientes_pago }} por activar pago{% if busqueda %} en esta búsqueda{% else %} en el listado actual{% endif %}</span>
+      </div>
+    </div>
+
+    <div class="gf-card">
+      <div class="mb-toolbar">
+        <form method="GET" action="{{ url_for('miembros') }}" class="mb-search">
+          <div class="gf-input-wrap">
+            <i class="fa-solid fa-magnifying-glass gf-input-wrap__icon"></i>
+            <input type="text" name="q" value="{{ busqueda or '' }}" class="gf-input" placeholder="Buscar por nombre o correo">
+          </div>
+          <button type="submit" class="gf-btn gf-btn--primary"><i class="fa-solid fa-filter"></i> Buscar</button>
+          {% if busqueda %}
+            <a href="{{ url_for('miembros') }}" class="gf-btn gf-btn--ghost"><i class="fa-solid fa-rotate-left"></i> Limpiar</a>
+          {% endif %}
+        </form>
+        <div class="mb-search">
+          <span class="gf-status gf-status--info">{{ total }} resultado{{ '' if total == 1 else 's' }}</span>
+          {% if pendientes > 0 %}
+            <span class="gf-status gf-status--warn">{{ pendientes }} por aprobar</span>
+          {% endif %}
+          {% if pendientes_pago > 0 %}
+            <span class="gf-status gf-status--info">{{ pendientes_pago }} por pago</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% if pendientes > 0 %}
+    <div class="gf-card">
+      <div class="gf-card__title">Pendientes de alta</div>
+      <div class="gf-card__sub">Aprueba registros nuevos y, si quieres, salta directo al alta de su membresía.</div>
+      <div class="mb-pending">
+        {% for miembro in miembros if not miembro.usuario_activo %}
+          <div class="mb-pending__item">
+            <div class="mb-pending__meta">
+              <div class="mb-pending__name">{{ miembro.nombre_completo }}</div>
+              <div class="mb-pending__sub">{{ miembro.correo }} · objetivo: {{ miembro.objetivo_fitness|replace('_', ' ')|title }}</div>
+            </div>
+            <div class="mb-pending__actions">
+              <form method="POST" action="{{ url_for('miembro_aprobar', mid=miembro.id) }}">
+                <button type="submit" class="gf-btn gf-btn--ghost gf-btn--sm"><i class="fa-solid fa-check"></i> Solo aprobar</button>
+              </form>
+              <form method="POST" action="{{ url_for('miembro_aprobar', mid=miembro.id, next_step='membership') }}">
+                <button type="submit" class="gf-btn gf-btn--primary gf-btn--sm"><i class="fa-solid fa-credit-card"></i> Aprobar y registrar membresía</button>
+              </form>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="gf-card">
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Miembro</th>
+            <th>Contacto</th>
+            <th>Objetivo</th>
+            <th>Acceso</th>
+            <th>Pago</th>
+            <th>Estado</th>
+            <th>Registro</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if miembros %}
+            {% for miembro in miembros %}
+              <tr>
+                <td>
+                  <div class="mb-person">
+                    <div class="mb-avatar">{{ miembro.nombre_completo[0]|upper }}</div>
+                    <div>
+                      <div class="mb-person__name">{{ miembro.nombre_completo }}</div>
+                      <div class="mb-person__meta">{{ miembro.edad }} años{% if miembro.sexo %} · {{ miembro.sexo|replace('_', ' ')|title }}{% endif %}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div>{{ miembro.correo }}</div>
+                  <div class="mb-person__meta">{{ miembro.telefono or 'Sin teléfono' }}</div>
+                </td>
+                <td>
+                  <span class="mb-goal"><i class="fa-solid fa-bullseye"></i>{{ miembro.objetivo_fitness|replace('_', ' ')|title }}</span>
+                </td>
+                <td>
+                  <span class="gf-status {% if miembro.usuario_activo %}gf-status--ok{% else %}gf-status--warn{% endif %}">
+                    {{ 'Aprobado' if miembro.usuario_activo else 'Pendiente' }}
+                  </span>
+                </td>
+                <td>
+                  {% if not miembro.usuario_activo %}
+                    <span class="gf-status gf-status--warn">Esperando aprobación</span>
+                  {% elif miembro.tiene_membresia_activa %}
+                    <span class="gf-status gf-status--ok">Al corriente</span>
+                  {% else %}
+                    <span class="gf-status gf-status--info">Pendiente de pago</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="gf-status {% if miembro.estado == 'activo' %}gf-status--ok{% elif miembro.estado == 'suspendido' %}gf-status--bad{% else %}gf-status--warn{% endif %}">
+                    {{ miembro.estado|title }}
+                  </span>
+                </td>
+                <td><span>{{ miembro.fecha_registro }}</span></td>
+                <td>
+                  <div class="mb-actions">
+                    {% if not miembro.usuario_activo %}
+                      <form method="POST" action="{{ url_for('miembro_aprobar', mid=miembro.id) }}">
+                        <button type="submit" class="gf-btn gf-btn--primary gf-btn--sm"><i class="fa-solid fa-check"></i> Aprobar</button>
+                      </form>
+                      <form method="POST" action="{{ url_for('miembro_aprobar', mid=miembro.id, next_step='membership') }}">
+                        <button type="submit" class="gf-btn gf-btn--ghost gf-btn--sm"><i class="fa-solid fa-credit-card"></i> Aprobar + membresía</button>
+                      </form>
+                    {% elif not miembro.tiene_membresia_activa %}
+                      <a href="{{ url_for('membresia_nueva', miembro_id=miembro.id) }}" class="gf-btn gf-btn--primary gf-btn--sm"><i class="fa-solid fa-credit-card"></i> Registrar pago</a>
+                    {% endif %}
+                    <a href="{{ url_for('miembro_editar', mid=miembro.id) }}" class="gf-btn gf-btn--ghost gf-btn--sm"><i class="fa-solid fa-pen"></i> Editar</a>
+                    <form method="POST" action="{{ url_for('miembro_eliminar', mid=miembro.id) }}" onsubmit="return confirm('¿Eliminar a {{ miembro.nombre_completo }}?');">
+                      <button type="submit" class="gf-btn gf-btn--danger gf-btn--sm"><i class="fa-solid fa-trash"></i> Eliminar</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="8">
+                <div class="mb-empty">
+                  <i class="fa-solid fa-users-slash"></i>
+                  <div>No se encontraron miembros con los filtros actuales.</div>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

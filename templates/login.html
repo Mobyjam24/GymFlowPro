@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GymFlow Pro - Acceso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #7C3AED;
+      --purple-dark: #6D28D9;
+      --purple-soft: rgba(124,58,237,.08);
+      --orange: #F97316;
+      --orange-dark: #EA580C;
+      --green: #16A34A;
+      --danger: #DC2626;
+      --text-1: #0F172A;
+      --text-2: #475569;
+      --text-3: #94A3B8;
+      --border: #E2E8F0;
+      --border-md: #CBD5E1;
+      --bg-page: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --font-d: 'Sora', sans-serif;
+      --font-b: 'Plus Jakarta Sans', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; }
+    body {
+      font-family: var(--font-b);
+      background: var(--bg-page);
+      min-height: 100vh;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+    }
+    .lp-wrap { display: flex; min-height: 100vh; width: 100%; }
+    .lp-brand {
+      flex: 1;
+      background: linear-gradient(145deg, #4C1D95 0%, #7C3AED 45%, #A855F7 100%);
+      position: relative;
+      overflow: hidden;
+      display: none;
+      flex-direction: column;
+      padding: 40px 48px;
+    }
+    .lp-brand__circle {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255,255,255,.06);
+    }
+    .lp-brand__circle--1 { width: 400px; height: 400px; top: -120px; right: -100px; }
+    .lp-brand__circle--2 { width: 280px; height: 280px; bottom: 60px; left: -80px; }
+    .lp-brand__circle--3 { width: 160px; height: 160px; top: 40%; right: 10%; background: rgba(249,115,22,.15); }
+    .lp-brand::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(circle, rgba(255,255,255,.12) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .lp-brand__inner {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .lp-logo { display: flex; align-items: center; gap: 12px; }
+    .lp-logo__bolt {
+      width: 42px;
+      height: 42px;
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.3);
+      color: #fff;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      backdrop-filter: blur(8px);
+    }
+    .lp-logo__text { font-family: var(--font-d); font-size: 1.3rem; color: rgba(255,255,255,.9); }
+    .lp-logo__text strong { color: #fff; font-weight: 800; }
+    .lp-logo__text em { color: #FDE68A; font-style: normal; font-weight: 700; }
+    .lp-brand__center { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .lp-headline {
+      font-family: var(--font-d);
+      font-size: clamp(2.4rem, 4vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.05;
+      color: #fff;
+      margin-bottom: 20px;
+    }
+    .lp-headline span {
+      display: block;
+      background: linear-gradient(135deg, #FDE68A, var(--orange));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .lp-tagline { font-size: .95rem; color: rgba(255,255,255,.7); max-width: 330px; line-height: 1.75; }
+    .lp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .lp-stat {
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.15);
+      border-radius: 12px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+    .lp-stat__icon { font-size: 1.1rem; margin-bottom: 6px; color: #fff; }
+    .lp-stat__n { font-family: var(--font-d); font-size: 1.7rem; font-weight: 800; color: #fff; line-height: 1; }
+    .lp-stat__l { font-size: .7rem; color: rgba(255,255,255,.6); text-transform: uppercase; letter-spacing: .08em; margin-top: 3px; }
+    .lp-form-panel {
+      width: 100%;
+      max-width: 460px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 48px 44px;
+      position: relative;
+    }
+    .lp-form-panel::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--purple), var(--orange));
+    }
+    .lp-form-header { margin-bottom: 32px; }
+    .lp-form-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--purple);
+      background: var(--purple-soft);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 14px;
+    }
+    .lp-form-title {
+      font-family: var(--font-d);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--text-1);
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .lp-form-sub { font-size: .88rem; color: var(--text-3); }
+    .lp-flash {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: .84rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      border: 1px solid transparent;
+    }
+    .lp-flash--danger { background: rgba(220,38,38,.08); color: var(--danger); border-color: rgba(220,38,38,.2); }
+    .lp-flash--warning { background: rgba(249,115,22,.08); color: var(--orange-dark); border-color: rgba(249,115,22,.2); }
+    .lp-flash--info { background: rgba(37,99,235,.08); color: #2563EB; border-color: rgba(37,99,235,.2); }
+    .lp-field { margin-bottom: 16px; }
+    .lp-field label {
+      display: block;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--text-2);
+      margin-bottom: 7px;
+    }
+    .lp-input-wrap { position: relative; }
+    .lp-input-wrap__icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-size: .85rem;
+      pointer-events: none;
+      transition: color .2s;
+    }
+    .lp-input-wrap:focus-within .lp-input-wrap__icon { color: var(--purple); }
+    .lp-input {
+      width: 100%;
+      background: #F8FAFC;
+      border: 1.5px solid var(--border-md);
+      border-radius: 10px;
+      padding: 11px 14px 11px 40px;
+      color: var(--text-1);
+      font-family: var(--font-b);
+      font-size: .9rem;
+      font-weight: 500;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    .lp-input:focus {
+      outline: none;
+      border-color: var(--purple);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(124,58,237,.1);
+    }
+    .lp-input::placeholder { color: var(--text-3); font-weight: 400; }
+    .lp-pwd-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      font-size: .85rem;
+      padding: 4px;
+      transition: color .15s;
+    }
+    .lp-pwd-toggle:hover { color: var(--purple); }
+    .lp-submit {
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      font-family: var(--font-d);
+      font-size: 1rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s;
+      box-shadow: 0 4px 14px rgba(124,58,237,.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .lp-submit:hover {
+      box-shadow: 0 6px 24px rgba(124,58,237,.45);
+      transform: translateY(-1px);
+    }
+    .lp-register {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-md);
+      background: #fff;
+      color: var(--text-2);
+      font-size: .92rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: all .2s;
+    }
+    .lp-register:hover {
+      color: var(--purple);
+      border-color: var(--purple);
+      background: rgba(124,58,237,.03);
+    }
+    @media (min-width: 860px) {
+      .lp-brand { display: flex; }
+      .lp-form-panel { max-width: 440px; }
+    }
+    @media (max-width: 480px) {
+      .lp-form-panel { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+<div class="lp-wrap">
+  <div class="lp-brand">
+    <div class="lp-brand__circle lp-brand__circle--1"></div>
+    <div class="lp-brand__circle lp-brand__circle--2"></div>
+    <div class="lp-brand__circle lp-brand__circle--3"></div>
+
+    <div class="lp-brand__inner">
+      <div class="lp-logo">
+        <div class="lp-logo__bolt"><i class="fa-solid fa-bolt"></i></div>
+        <span class="lp-logo__text">Gym<strong>Flow</strong><em>Pro</em></span>
+      </div>
+
+      <div class="lp-brand__center">
+        <h1 class="lp-headline">
+          Transforma<br>
+          <span>Tu Gimnasio</span>
+          Hoy
+        </h1>
+        <p class="lp-tagline">
+          Plataforma de administracion para gimnasios modernos.
+          Miembros, clases, maquinas y metricas en un solo lugar.
+        </p>
+      </div>
+
+      <div class="lp-stats">
+        <div class="lp-stat">
+          <div class="lp-stat__icon"><i class="fa-solid fa-users"></i></div>
+          <div class="lp-stat__n">100%</div>
+          <div class="lp-stat__l">Control</div>
+        </div>
+        <div class="lp-stat">
+          <div class="lp-stat__icon"><i class="fa-solid fa-bolt"></i></div>
+          <div class="lp-stat__n">2</div>
+          <div class="lp-stat__l">Roles</div>
+        </div>
+        <div class="lp-stat">
+          <div class="lp-stat__icon"><i class="fa-solid fa-trophy"></i></div>
+          <div class="lp-stat__n">24/7</div>
+          <div class="lp-stat__l">Escalable</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lp-form-panel">
+    <div class="lp-form-header">
+      <div class="lp-form-eyebrow"><i class="fa-solid fa-bolt"></i> GymFlow Pro</div>
+      <h2 class="lp-form-title">Bienvenido<br>de vuelta</h2>
+      <p class="lp-form-sub">Ingresa tus credenciales para continuar</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="lp-flash lp-flash--{{ cat }}">
+            <i class="fa-solid {% if cat == 'danger' %}fa-circle-xmark{% elif cat == 'warning' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}" autocomplete="off">
+      <div class="lp-field">
+        <label for="correo">Correo electronico</label>
+        <div class="lp-input-wrap">
+          <i class="fa-solid fa-envelope lp-input-wrap__icon"></i>
+          <input type="email" id="correo" name="correo" class="lp-input" placeholder="tu@correo.com" required autocomplete="username">
+        </div>
+      </div>
+
+      <div class="lp-field">
+        <label for="password">Contrasena</label>
+        <div class="lp-input-wrap">
+          <i class="fa-solid fa-lock lp-input-wrap__icon"></i>
+          <input type="password" id="password" name="password" class="lp-input" placeholder="********" required autocomplete="current-password" style="padding-right:40px">
+          <button type="button" class="lp-pwd-toggle" id="pwdToggle" aria-label="Ver contrasena">
+            <i class="fa-solid fa-eye" id="pwdEye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="lp-submit">
+        <i class="fa-solid fa-right-to-bracket"></i>
+        Entrar al sistema
+      </button>
+    </form>
+
+    <a href="{{ url_for('registro') }}" class="lp-register">
+      <i class="fa-solid fa-user-plus"></i>
+      Registrarme como miembro
+    </a>
+
+  </div>
+</div>
+
+<script>
+  document.getElementById('pwdToggle').addEventListener('click', function () {
+    var inp = document.getElementById('password');
+    var ico = document.getElementById('pwdEye');
+    var isText = inp.type === 'text';
+    inp.type = isText ? 'password' : 'text';
+    ico.className = isText ? 'fa-solid fa-eye' : 'fa-solid fa-eye-slash';
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% block title %}Error {{ codigo }}{% endblock %}
+{% block page_title %}Error {{ codigo }}{% endblock %}
+
+{% block content %}
+<div class="gf-card text-center">
+  <h2 class="mb-3">Error {{ codigo }}</h2>
+  <p class="text-muted mb-0">{{ mensaje }}</p>
+</div>
+{% endblock %}

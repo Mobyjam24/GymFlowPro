@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block title %}Mi Panel - GymFlow Pro{% endblock %}
+{% block page_title %}Mi Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+  .up-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:16px; margin-bottom:16px; }
+  .up-stack { display:grid; gap:16px; }
+  .up-list { display:grid; gap:10px; }
+  .up-item { padding:12px 14px; border-radius:var(--radius-m); background:var(--bg-card); border:1px solid var(--border); }
+  .up-item__title { font-weight:600; color:var(--text-1); }
+  .up-item__meta { font-size:.74rem; color:var(--text-3); margin-top:4px; }
+  .up-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .up-empty { text-align:center; padding:28px 16px; color:var(--text-3); }
+  .up-empty i { display:block; font-size:1.8rem; color:var(--purple); margin-bottom:8px; }
+  @media (max-width:1020px){ .up-grid { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Mi <span>Panel</span></h1>
+      <p class="gf-page-header__sub">Consulta tu membresía, clases activas y recomendaciones personalizadas.</p>
+    </div>
+  </div>
+
+  {% if not miembro %}
+    <div class="gf-card up-empty"><i class="fa-solid fa-user-slash"></i><div>No tienes un perfil de miembro asociado todavía.</div></div>
+  {% else %}
+    <div class="up-grid">
+      <div class="up-stack">
+        <div class="gf-card">
+          <div class="af-card-title">Tu perfil</div>
+          <div class="af-card-sub">Información principal asociada a tu cuenta.</div>
+          <div class="up-list">
+            <div class="up-item"><div class="up-item__title">{{ miembro.nombre_completo }}</div><div class="up-item__meta">{{ miembro.correo }} · {{ miembro.telefono or 'Sin teléfono' }}</div></div>
+            <div class="up-item"><div class="up-item__title">Objetivo fitness</div><div class="up-item__meta">{{ miembro.objetivo_fitness|replace('_',' ')|title }}</div></div>
+            <div class="up-item"><div class="up-item__title">Estado del perfil</div><div class="up-item__meta">{{ miembro.estado|title }}</div></div>
+          </div>
+        </div>
+
+        <div class="gf-card">
+          <div class="af-card-title">Clases inscritas</div>
+          <div class="af-card-sub">Tus clases activas actualmente.</div>
+          {% if clases_inscritas %}
+            <div class="up-list">
+              {% for clase in clases_inscritas %}
+                <div class="up-item">
+                  <div class="up-item__title">{{ clase.nombre }}</div>
+                  <div class="up-item__meta">{{ clase.dia_semana|title }} · {{ clase.hora_inicio }} - {{ clase.hora_fin }} · {{ clase.instructor_nombre }}</div>
+                  <div class="up-actions">
+                    <form method="POST" action="{{ url_for('cancelar_inscripcion', aid=clase.id) }}">
+                      <button type="submit" class="gf-btn gf-btn--danger gf-btn--sm"><i class="fa-solid fa-xmark"></i> Cancelar inscripción</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="up-empty"><i class="fa-solid fa-calendar-xmark"></i><div>No tienes clases inscritas.</div></div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="up-stack">
+        <div class="gf-card">
+          <div class="af-card-title">Tu membresía</div>
+          <div class="af-card-sub">Estado actual de tu plan de acceso.</div>
+          {% if membresia %}
+            <div class="up-list">
+              <div class="up-item"><div class="up-item__title">{{ membresia.tipo|title }}</div><div class="up-item__meta">{{ membresia.fecha_inicio }} - {{ membresia.fecha_fin }}</div></div>
+              <div class="up-item"><div class="up-item__title">Días restantes</div><div class="up-item__meta">{{ membresia.dias_restantes }} día(s)</div></div>
+            </div>
+          {% else %}
+            <div class="up-empty"><i class="fa-solid fa-id-card"></i><div>No tienes membresía activa en este momento.</div></div>
+          {% endif %}
+        </div>
+
+        <div class="gf-card">
+          <div class="af-card-title">Recomendaciones</div>
+          <div class="af-card-sub">{{ explicacion.descripcion if explicacion else 'Sugerencias según tu objetivo fitness.' }}</div>
+          {% if recomendaciones %}
+            <div class="up-list">
+              {% for actividad in recomendaciones %}
+                <div class="up-item">
+                  <div class="up-item__title">{{ actividad.nombre }}</div>
+                  <div class="up-item__meta">{{ actividad.razon }} · {{ actividad.dia_semana|title }} · {{ actividad.hora_inicio }}</div>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="up-empty"><i class="fa-solid fa-lightbulb"></i><div>No hay recomendaciones disponibles todavía.</div></div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="gf-card">
+      <div class="af-card-title">Clases disponibles</div>
+      <div class="af-card-sub">Inscríbete a nuevas actividades si aún hay cupo disponible.</div>
+      {% if todas_clases %}
+        <div class="gf-table-wrap">
+          <table class="gf-table">
+            <thead>
+              <tr>
+                <th>Clase</th>
+                <th>Instructor</th>
+                <th>Horario</th>
+                <th>Lugares</th>
+                <th class="text-end">Acción</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for clase in todas_clases %}
+                <tr>
+                  <td>{{ clase.nombre }}</td>
+                  <td>{{ clase.instructor_nombre }}</td>
+                  <td>{{ clase.dia_semana|title }} · {{ clase.hora_inicio }} - {{ clase.hora_fin }}</td>
+                  <td>{{ clase.lugares_disponibles }}</td>
+                  <td>
+                    {% if clase.id in ids_inscritas %}
+                      <span class="gf-status gf-status--ok">Inscrito</span>
+                    {% elif clase.lugares_disponibles <= 0 %}
+                      <span class="gf-status gf-status--bad">Llena</span>
+                    {% else %}
+                      <form method="POST" action="{{ url_for('inscribirse', aid=clase.id) }}">
+                        <button type="submit" class="gf-btn gf-btn--primary gf-btn--sm"><i class="fa-solid fa-plus"></i> Inscribirme</button>
+                      </form>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="up-empty"><i class="fa-solid fa-calendar"></i><div>No hay clases disponibles en este momento.</div></div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

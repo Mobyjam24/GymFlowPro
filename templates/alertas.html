@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block title %}Alertas - GymFlow Pro{% endblock %}
+{% block page_title %}Alertas{% endblock %}
+
+{% block extra_css %}
+<style>
+  .al-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  .al-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .al-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 12px;
+    align-items: start;
+  }
+
+  .al-card--leida {
+    opacity: .72;
+  }
+
+  .al-card__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    font-size: .95rem;
+  }
+
+  .al-card__icon--alta {
+    background: var(--bg-danger);
+    color: var(--danger);
+  }
+
+  .al-card__icon--media {
+    background: var(--bg-warning);
+    color: var(--warning);
+  }
+
+  .al-card__icon--baja {
+    background: var(--bg-info);
+    color: var(--info);
+  }
+
+  .al-card__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .al-card__msg {
+    font-size: .9rem;
+    color: var(--text-1);
+  }
+
+  .al-card__meta {
+    font-size: .74rem;
+    color: var(--text-3);
+    margin-top: 6px;
+  }
+
+  .al-empty {
+    text-align: center;
+    padding: 38px 18px;
+    color: var(--text-3);
+  }
+
+  .al-empty i {
+    display: block;
+    font-size: 2rem;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 720px) {
+    .al-card {
+      grid-template-columns: auto 1fr;
+    }
+
+    .al-card form {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set no_leidas = alertas|selectattr('leida', 'equalto', 0)|list|length %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Centro de <span>Alertas</span></h1>
+      <p class="gf-page-header__sub">Consulta incidencias operativas, vencimientos, pagos pendientes y demanda de clases.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      {% if no_leidas > 0 %}
+        <form method="POST" action="{{ url_for('alertas_todas_leidas') }}">
+          <button type="submit" class="gf-btn gf-btn--primary">
+            <i class="fa-solid fa-check-double"></i> Marcar todas leídas
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="gf-card">
+    <div class="al-toolbar">
+      <div>
+        <span class="gf-status gf-status--info">{{ alertas|length }} total</span>
+        <span class="gf-status {% if no_leidas > 0 %}gf-status--warn{% else %}gf-status--ok{% endif %}">{{ no_leidas }} sin leer</span>
+      </div>
+    </div>
+
+    {% if alertas %}
+      <div class="al-list">
+        {% for alerta in alertas %}
+          <div class="al-card {% if alerta.leida %}al-card--leida{% endif %}">
+            <div class="al-card__icon al-card__icon--{{ alerta.prioridad }}">
+              <i class="fa-solid {% if alerta.prioridad == 'alta' %}fa-circle-xmark{% elif alerta.prioridad == 'media' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+            </div>
+
+            <div>
+              <div class="al-card__title">
+                <span class="gf-status {% if alerta.prioridad == 'alta' %}gf-status--bad{% elif alerta.prioridad == 'media' %}gf-status--warn{% else %}gf-status--info{% endif %}">
+                  {{ alerta.prioridad|title }}
+                </span>
+                <span class="gf-status {% if alerta.leida %}gf-status--muted{% else %}gf-status--ok{% endif %}">
+                  {{ 'Leída' if alerta.leida else 'Nueva' }}
+                </span>
+              </div>
+              <div class="al-card__msg">{{ alerta.mensaje }}</div>
+              <div class="al-card__meta">
+                Tipo: {{ alerta.tipo|replace('_', ' ')|title }}
+                {% if alerta.creada_en %}
+                  · {{ alerta.creada_en }}
+                {% endif %}
+              </div>
+            </div>
+
+            {% if not alerta.leida %}
+              <form method="POST" action="{{ url_for('alerta_leida', aid=alerta.id) }}">
+                <button type="submit" class="gf-btn gf-btn--ghost gf-btn--sm">
+                  <i class="fa-solid fa-check"></i> Marcar leída
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="al-empty">
+        <i class="fa-solid fa-bell-slash"></i>
+        <div>No hay alertas registradas por el momento.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

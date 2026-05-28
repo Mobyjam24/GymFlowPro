@@ -1,0 +1,227 @@
+{% extends 'base.html' %}
+
+{% block title %}Actividades - GymFlow Pro{% endblock %}
+{% block page_title %}Actividades{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ac-grid {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .ac-stat__eyebrow {
+    font-size: .67rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--text-3);
+  }
+
+  .ac-stat__value {
+    font-family: var(--font-d);
+    font-size: 3rem;
+    line-height: .9;
+    color: var(--purple);
+  }
+
+  .ac-stat__sub {
+    font-size: .82rem;
+    color: var(--text-2);
+  }
+
+  .ac-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .ac-class {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 220px;
+  }
+
+  .ac-class__icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--purple-soft);
+    color: var(--purple);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .ac-class__name {
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .ac-class__meta {
+    font-size: .74rem;
+    color: var(--text-3);
+  }
+
+  .ac-cupo {
+    min-width: 180px;
+  }
+
+  .ac-cupo__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: .78rem;
+    margin-bottom: 6px;
+  }
+
+  .ac-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .ac-empty {
+    text-align: center;
+    padding: 34px 18px;
+    color: var(--text-3);
+  }
+
+  .ac-empty i {
+    display: block;
+    font-size: 2rem;
+    color: var(--purple);
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 960px) {
+    .ac-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="gf-fade">
+  {% set total = actividades|length %}
+  {% set activas = actividades|selectattr('estado', 'equalto', 'activa')|list|length %}
+
+  <div class="gf-page-header">
+    <div class="gf-page-header__info">
+      <h1 class="gf-page-header__title">Gestión de <span>Actividades</span></h1>
+      <p class="gf-page-header__sub">Organiza clases, horarios, instructores y control de cupo del gimnasio.</p>
+    </div>
+    <div class="gf-page-header__actions">
+      <a href="{{ url_for('actividad_nueva') }}" class="gf-btn gf-btn--primary">
+        <i class="fa-solid fa-calendar-plus"></i> Nueva actividad
+      </a>
+    </div>
+  </div>
+
+  <div class="ac-grid">
+    <div class="gf-card">
+      <div class="ac-stat__eyebrow">Clases registradas</div>
+      <div class="ac-stat__value">{{ total }}</div>
+      <div class="ac-stat__sub">{{ activas }} activas en el sistema</div>
+    </div>
+
+    <div class="gf-card">
+      <div class="ac-toolbar">
+        <div>
+          <div class="ac-stat__eyebrow">Resumen operativo</div>
+          <div class="ac-stat__sub">Monitorea ocupación, disponibilidad y estado general de las clases.</div>
+        </div>
+        <span class="gf-status gf-status--info">{{ activas }} activas</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gf-card">
+    <div class="gf-table-wrap">
+      <table class="gf-table">
+        <thead>
+          <tr>
+            <th>Clase</th>
+            <th>Instructor</th>
+            <th>Horario</th>
+            <th>Cupo</th>
+            <th>Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if actividades %}
+            {% for actividad in actividades %}
+              {% set pct = ((actividad.cupo_actual / actividad.cupo_maximo) * 100)|int if actividad.cupo_maximo else 0 %}
+              <tr>
+                <td>
+                  <div class="ac-class">
+                    <div class="ac-class__icon"><i class="fa-solid fa-dumbbell"></i></div>
+                    <div>
+                      <div class="ac-class__name">{{ actividad.nombre }}</div>
+                      <div class="ac-class__meta">{{ actividad.sala or 'Sala principal' }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ actividad.instructor_nombre }}</td>
+                <td>
+                  <div>{{ actividad.dia_semana|title }}</div>
+                  <div class="ac-class__meta">{{ actividad.hora_inicio }} - {{ actividad.hora_fin }}</div>
+                </td>
+                <td>
+                  <div class="ac-cupo">
+                    <div class="ac-cupo__top">
+                      <span>{{ actividad.cupo_actual }}/{{ actividad.cupo_maximo }}</span>
+                      <span class="ac-class__meta">{{ actividad.cupo_maximo - actividad.cupo_actual }} libres</span>
+                    </div>
+                    <div class="gf-prog">
+                      <div class="gf-prog__bar {% if pct >= 90 %}gf-prog__bar--bad{% elif pct >= 70 %}gf-prog__bar--warn{% else %}gf-prog__bar--ok{% endif %}" style="width: {{ [pct, 100]|min }}%"></div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="gf-status
+                    {% if actividad.estado == 'activa' %}gf-status--ok
+                    {% elif actividad.estado == 'cancelada' %}gf-status--bad
+                    {% else %}gf-status--warn{% endif %}">
+                    {{ actividad.estado|title }}
+                  </span>
+                </td>
+                <td>
+                  <div class="ac-actions">
+                    <a href="{{ url_for('actividad_editar', aid=actividad.id) }}" class="gf-btn gf-btn--ghost gf-btn--sm">
+                      <i class="fa-solid fa-pen"></i> Editar
+                    </a>
+                    <form method="POST" action="{{ url_for('actividad_eliminar', aid=actividad.id) }}" onsubmit="return confirm('¿Eliminar la actividad {{ actividad.nombre }}?');">
+                      <button type="submit" class="gf-btn gf-btn--danger gf-btn--sm">
+                        <i class="fa-solid fa-trash"></i> Eliminar
+                      </button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <div class="ac-empty">
+                  <i class="fa-solid fa-calendar-xmark"></i>
+                  <div>No hay actividades registradas todavía.</div>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
