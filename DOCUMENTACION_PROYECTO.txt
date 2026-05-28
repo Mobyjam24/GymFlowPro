@@ -1,14 +1,6 @@
 GymFlow Pro - Documentacion del proyecto
 ========================================
 
-Integrantes:
--Cabrera Trejo Jose Luis
--Martinez Gutiérrez Josue de Jesús
--Ramirez Rosales Diego
-
-Grupo: 2601, 2652
-Profesor: Antonio Gama Campillo
-
 1. Nombre del proyecto
 ----------------------
 GymFlow Pro
